@@ -18,6 +18,8 @@ import {
   filterTherapist,
   markAsCompleted,
   ebooks,
+  Latestresources,
+  LatestdetailResource,
 } from "../controllers/userController";
 
 const router = Router();
@@ -34,6 +36,8 @@ router.put("/session/:id", checkAuth, markAsCompleted);
 router.post("/reviewTherapist", checkAuth, reviewTherapist);
 router.post("/cancelBooking/:id", checkAuth, cancelBooking);
 router.get("/resources", optionalAuth, resources);
+router.get("/latestresources", optionalAuth, Latestresources);
+router.get("/latestdetailResource/:id", optionalAuth, LatestdetailResource);
 router.get("/ebooks", optionalAuth, ebooks);
 router.get("/detailResource/:id", optionalAuth, detailResource);
 router.get("/kid", checkAuth, listKid);

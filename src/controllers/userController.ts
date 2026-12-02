@@ -12,11 +12,12 @@ import KidModel from "../models/KidModel";
 import ResourceModel from "../models/ResourceModel";
 import EbookModel from "../models/EbookModel";
 import mongoose from "mongoose";
+import { LatestResourceModel } from "../models/LatestResourceModel";
 
 export const home = async (req: CustomRequest, res: Response) => {
   try {
     const currentUser: any = await UserModel.findById(req.userId).select(
-      "location"
+      "location",
     );
     const hasLocation =
       currentUser?.location?.coordinates &&
@@ -186,7 +187,7 @@ export const home = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       { featured, nearby, todayNextAccepted: todayAccepted[0] || {} },
-      AUTH_CONSTANTS.FETCHED
+      AUTH_CONSTANTS.FETCHED,
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -201,7 +202,7 @@ export const updateLocation = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.BAD_REQUEST,
-        "Coordinates [longitude, latitude] are required"
+        "Coordinates [longitude, latitude] are required",
       );
     }
 
@@ -214,13 +215,13 @@ export const updateLocation = async (req: CustomRequest, res: Response) => {
           address: address || "",
         },
       },
-      { new: true }
+      { new: true },
     );
     return ResponseUtil.successResponse(
       res,
       STATUS_CODES.SUCCESS,
       {},
-      "Location updated successfully"
+      "Location updated successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -229,19 +230,19 @@ export const updateLocation = async (req: CustomRequest, res: Response) => {
 
 export const getTherapistDetails = async (
   req: CustomRequest,
-  res: Response
+  res: Response,
 ) => {
   try {
     const { therapistId } = req.params;
     const therapist = await UserModel.findById(therapistId).select(
-      "-password -certifications -slots -devices"
+      "-password -certifications -slots -devices",
     );
 
     if (!therapist) {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.NOT_FOUND,
-        "Therapist not found"
+        "Therapist not found",
       );
     }
 
@@ -278,7 +279,7 @@ export const getTherapistDetails = async (
       res,
       STATUS_CODES.SUCCESS,
       { therapistDetails },
-      "Therapist Fetched successfully"
+      "Therapist Fetched successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -306,7 +307,7 @@ export const getAvailableSlots = async (req: CustomRequest, res: Response) => {
         res,
         STATUS_CODES.SUCCESS,
         { date, day: dayOfWeek, availableTimes: [] },
-        "Available slots fetched successfully"
+        "Available slots fetched successfully",
       );
     }
 
@@ -318,14 +319,14 @@ export const getAvailableSlots = async (req: CustomRequest, res: Response) => {
 
     const bookedTimeIds = bookedSlots.map((b) => String(b.timeId));
     const availableTimes = slot.times.filter(
-      (t: any) => !bookedTimeIds.includes(String(t._id))
+      (t: any) => !bookedTimeIds.includes(String(t._id)),
     );
 
     return ResponseUtil.successResponse(
       res,
       STATUS_CODES.SUCCESS,
       { date, day: dayOfWeek, availableTimes },
-      "Available slots fetched successfully"
+      "Available slots fetched successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -342,7 +343,7 @@ export const bookSession = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.NOT_FOUND,
-        "Therapist not found"
+        "Therapist not found",
       );
     }
 
@@ -354,17 +355,17 @@ export const bookSession = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.BAD_REQUEST,
-        "Invalid slot selected"
+        "Invalid slot selected",
       );
     }
     const selectedTime = slot.times.find(
-      (t) => String(t._id) === String(sessionSlot)
+      (t) => String(t._id) === String(sessionSlot),
     );
     if (!selectedTime) {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.BAD_REQUEST,
-        "Slot time not found"
+        "Slot time not found",
       );
     }
 
@@ -377,7 +378,7 @@ export const bookSession = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.BAD_REQUEST,
-        "Invalid slot"
+        "Invalid slot",
       );
     }
 
@@ -392,7 +393,7 @@ export const bookSession = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.BAD_REQUEST,
-        `This slot is already booked. Try another slot.`
+        `This slot is already booked. Try another slot.`,
       );
     }
 
@@ -410,7 +411,7 @@ export const bookSession = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       { booking },
-      "Booked Successfully"
+      "Booked Successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -430,7 +431,7 @@ export const myBookings = async (req: CustomRequest, res: Response) => {
 
     const formattedBookings: any = bookings.map((b: any) => {
       const selectedTime = b.slot?.times?.find(
-        (t: any) => String(t._id) === String(b.timeId)
+        (t: any) => String(t._id) === String(b.timeId),
       );
 
       return {
@@ -454,19 +455,19 @@ export const myBookings = async (req: CustomRequest, res: Response) => {
     });
 
     const upcoming = formattedBookings.filter(
-      (b: any) => new Date(b.date) >= now && b.status === "Accepted"
+      (b: any) => new Date(b.date) >= now && b.status === "Accepted",
     );
 
     const completed = formattedBookings.filter(
-      (b: any) => b.status === "Completed"
+      (b: any) => b.status === "Completed",
     );
 
     const pending = formattedBookings.filter(
-      (b: any) => b.status === "Pending"
+      (b: any) => b.status === "Pending",
     );
 
     const canceled = formattedBookings.filter(
-      (b: any) => b.status === "Rejected"
+      (b: any) => b.status === "Rejected",
     );
 
     const summary = {
@@ -481,7 +482,7 @@ export const myBookings = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       { summary, upcoming, completed, pending, canceled },
-      "Bookings fetched successfully"
+      "Bookings fetched successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -495,12 +496,12 @@ export const bookingDetails = async (req: CustomRequest, res: Response) => {
     const booking: any = await BookingModel.findById(id)
       .populate(
         "therapist",
-        "firstName lastName profilePicture sessionCharges gender email phoneNumber about"
+        "firstName lastName profilePicture sessionCharges gender email phoneNumber about",
       )
       .populate("slot", "day times")
       .populate(
         "bookedBy",
-        "firstName lastName profilePicture countyCode phoneNumber email"
+        "firstName lastName profilePicture countyCode phoneNumber email",
       )
       .populate("forKid", "name age")
       .lean();
@@ -509,12 +510,12 @@ export const bookingDetails = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.NOT_FOUND,
-        "Booking not found"
+        "Booking not found",
       );
     }
 
     const selectedTime: any = booking.slot?.times?.find(
-      (t: any) => String(t._id) === String(booking.timeId)
+      (t: any) => String(t._id) === String(booking.timeId),
     );
 
     const formattedBooking = {
@@ -563,7 +564,7 @@ export const bookingDetails = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       formattedBooking,
-      "Booking details fetched successfully"
+      "Booking details fetched successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -578,7 +579,7 @@ export const reviewTherapist = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.BAD_REQUEST,
-        "Therapist ID and rating are required"
+        "Therapist ID and rating are required",
       );
     }
 
@@ -587,7 +588,7 @@ export const reviewTherapist = async (req: CustomRequest, res: Response) => {
       return ResponseUtil.errorResponse(
         res,
         STATUS_CODES.NOT_FOUND,
-        "Therapist not found"
+        "Therapist not found",
       );
     }
 
@@ -602,7 +603,7 @@ export const reviewTherapist = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       { review },
-      "Review submitted successfully"
+      "Review submitted successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -617,7 +618,7 @@ export const cancelBooking = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       {},
-      "Booking cancel successfully"
+      "Booking cancel successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -633,7 +634,7 @@ export const markAsCompleted = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       {},
-      "Marked successfully"
+      "Marked successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -643,14 +644,14 @@ export const markAsCompleted = async (req: CustomRequest, res: Response) => {
 export const resources = async (req: CustomRequest, res: Response) => {
   try {
     const resources = await ResourceModel.find().select(
-      "title description totalTasks"
+      "title description totalTasks",
     );
 
     return ResponseUtil.successResponse(
       res,
       STATUS_CODES.SUCCESS,
       { resources },
-      AUTH_CONSTANTS.FETCHED
+      AUTH_CONSTANTS.FETCHED,
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -674,13 +675,49 @@ export const ebooks = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       { ebooks },
-      AUTH_CONSTANTS.FETCHED
+      AUTH_CONSTANTS.FETCHED,
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
   }
 };
+export const Latestresources = async (req: CustomRequest, res: Response) => {
+  try {
+    const resources = await LatestResourceModel.find()
+      .select("title descriptions totalTasks")
+      .lean();
 
+    return ResponseUtil.successResponse(
+      res,
+      STATUS_CODES.SUCCESS,
+      { resources },
+      AUTH_CONSTANTS.FETCHED,
+    );
+  } catch (err) {
+    return ResponseUtil.handleError(res, err);
+  }
+};
+export const LatestdetailResource = async (
+  req: CustomRequest,
+  res: Response,
+) => {
+  try {
+    const resource = await LatestResourceModel.findById(req.params.id).lean();
+
+    if (!resource) {
+      return ResponseUtil.handleError(res, new Error("Resource not found"));
+    }
+
+    return ResponseUtil.successResponse(
+      res,
+      STATUS_CODES.SUCCESS,
+      { resource },
+      AUTH_CONSTANTS.FETCHED,
+    );
+  } catch (err) {
+    return ResponseUtil.handleError(res, err);
+  }
+};
 export const detailResource = async (req: CustomRequest, res: Response) => {
   try {
     let userCategory: any = "FREEMIUM";
@@ -697,7 +734,7 @@ export const detailResource = async (req: CustomRequest, res: Response) => {
         acc[age].push(alphabet);
         return acc;
       },
-      {}
+      {},
     );
     const allAlphabets = resource.alphabets;
     const SPECIAL_ID = "69051b397df4f2efa0a10494";
@@ -709,12 +746,12 @@ export const detailResource = async (req: CustomRequest, res: Response) => {
             (alpha: any) => ({
               ...alpha,
               is_locked: true,
-            })
+            }),
           );
         }
       } else {
         const unlockedIds = new Set(
-          allAlphabets.slice(0, 1).map((a: any) => a._id?.toString())
+          allAlphabets.slice(0, 1).map((a: any) => a._id?.toString()),
         );
 
         for (const age in groupedByAcquisitionAge) {
@@ -722,7 +759,7 @@ export const detailResource = async (req: CustomRequest, res: Response) => {
             (alpha: any) => ({
               ...alpha,
               is_locked: unlockedIds.has(alpha._id?.toString()) ? false : true,
-            })
+            }),
           );
         }
       }
@@ -736,7 +773,7 @@ export const detailResource = async (req: CustomRequest, res: Response) => {
           (alpha: any) => ({
             ...alpha,
             is_locked: false,
-          })
+          }),
         );
       }
 
@@ -750,7 +787,7 @@ export const detailResource = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       { resource: updatedResource },
-      AUTH_CONSTANTS.FETCHED
+      AUTH_CONSTANTS.FETCHED,
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -765,7 +802,7 @@ export const listKid = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       { kids },
-      AUTH_CONSTANTS.USER_FETCHED
+      AUTH_CONSTANTS.USER_FETCHED,
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -784,7 +821,7 @@ export const addKid = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       {},
-      AUTH_CONSTANTS.CREATED
+      AUTH_CONSTANTS.CREATED,
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -799,7 +836,7 @@ export const deleteKid = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       {},
-      AUTH_CONSTANTS.DELETED
+      AUTH_CONSTANTS.DELETED,
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
@@ -876,7 +913,7 @@ export const filterTherapist = async (req: CustomRequest, res: Response) => {
         },
       },
       { $sort: { distance: 1, sessionCharges: 1, averageRating: -1 } },
-      { $limit: 50 }
+      { $limit: 50 },
     );
 
     const therapists = await UserModel.aggregate(pipeline);
@@ -885,7 +922,7 @@ export const filterTherapist = async (req: CustomRequest, res: Response) => {
       res,
       STATUS_CODES.SUCCESS,
       therapists,
-      "Therapists fetched successfully"
+      "Therapists fetched successfully",
     );
   } catch (err) {
     return ResponseUtil.handleError(res, err);
