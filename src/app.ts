@@ -12,6 +12,7 @@ import therapistRoutes from "./routes/therapistRoute";
 import paymentRoutes from "./routes/paymentRoute";
 import webhookRoutes from "./routes/stripeWebhook.route";
 import revenueCatRoutes from "./routes/revenueWebhook.route";
+import screeningRoutes from "./routes/screeningRoutes";
 import swaggerOptions from "./config/swagger";
 import express, { Request, Response } from "express";
 import { API_PREFIX } from "./config/environment";
@@ -48,5 +49,6 @@ app.use(`${API_PREFIX}/user`, userRoutes);
 app.use(`${API_PREFIX}/therapist`, therapistRoutes);
 app.use(`${API_PREFIX}/resource`, resourcesRoute);
 app.use(`${API_PREFIX}/payment`, paymentRoutes);
+app.use(`${API_PREFIX}/screening`, screeningRoutes);
 
 export default app;
