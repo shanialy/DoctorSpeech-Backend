@@ -38,7 +38,7 @@ export const createIndividual = async (req: CustomRequest, res: Response) => {
 // 2. LIST INDIVIDUALS WITH SEARCH AND PAGINATION
 export const getIndividuals = async (req: CustomRequest, res: Response) => {
   try {
-    const userId = req.userId;
+    const userId = new mongoose.Types.ObjectId(req.userId);
 
     const { search = "", page = 1, limit = 10 } = req.query;
 
