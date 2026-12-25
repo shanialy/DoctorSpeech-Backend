@@ -1,6 +1,6 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import {
-  AWS_ACCESS_KEY,
+  AWS_ACCESS_KEY_ID,
   AWS_REGION,
   AWS_SECRET_ACCESS_KEY,
   S3_BUCKET_NAME,
@@ -9,7 +9,7 @@ import {
 const s3 = new S3Client({
   region: AWS_REGION,
   credentials: {
-    accessKeyId: AWS_ACCESS_KEY as string,
+    accessKeyId: AWS_ACCESS_KEY_ID as string,
     secretAccessKey: AWS_SECRET_ACCESS_KEY as string,
   },
 });
@@ -17,7 +17,7 @@ const s3 = new S3Client({
 export const uploadToS3 = async (
   buffer: Buffer,
   mimetype: string,
-  name: string
+  name: string,
 ) => {
   const params = {
     Bucket: S3_BUCKET_NAME,
